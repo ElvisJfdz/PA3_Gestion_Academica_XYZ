@@ -1,0 +1,60 @@
+services:
+  db-estudiantes:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: xyz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-xyz_local_2026}
+      POSTGRES_DB: estudiantes_db
+    ports: ["127.0.0.1:5433:5432"]
+    volumes:
+      - datos_estudiantes:/var/lib/postgresql/data
+      - ./estudiantes-service/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xyz -d estudiantes_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  db-cursos:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: xyz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-xyz_local_2026}
+      POSTGRES_DB: cursos_db
+    ports: ["127.0.0.1:5434:5432"]
+    volumes:
+      - datos_cursos:/var/lib/postgresql/data
+      - ./cursos-service/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xyz -d cursos_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  estudiantes:
+    build: ./estudiantes-service
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://xyz:${POSTGRES_PASSWORD:-xyz_local_2026}@db-estudiantes:5432/estudiantes_db
+    depends_on:
+      db-estudiantes: {condition: service_healthy}
+    ports: ["127.0.0.1:3001:3001"]
+    restart: on-failure
+  cursos:
+    build: ./cursos-service
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgresql://xyz:${POSTGRES_PASSWORD:-xyz_local_2026}@db-cursos:5432/cursos_db
+    depends_on:
+      db-cursos: {condition: service_healthy}
+    ports: ["127.0.0.1:3002:3002"]
+    restart: on-failure
+  gateway:
+    build: ./api-gateway
+    environment:
+      PORT: 3000
+      ESTUDIANTES_URL: http://estudiantes:3001
+      CURSOS_URL: http://cursos:3002
+    depends_on: [estudiantes, cursos]
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  datos_estudiantes:
+  datos_cursos:

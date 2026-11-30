@@ -1,0 +1,47 @@
+@base = http://localhost:3000
+@idEstudiante = 1
+@idCurso = 1
+### Salud del gateway
+GET {{base}}/health
+
+### Registrar estudiante
+POST {{base}}/api/estudiantes
+Content-Type: application/json
+
+{"codigo":"EST101","nombres":"Lucía","apellidos":"Mendoza","correo":"lucia@example.com","carrera":"Ingeniería de Sistemas"}
+
+### Listar estudiantes
+GET {{base}}/api/estudiantes
+
+### Consultar (ajustar ID al devuelto)
+GET {{base}}/api/estudiantes/{{idEstudiante}}
+
+### Actualizar estudiante
+PUT {{base}}/api/estudiantes/{{idEstudiante}}
+Content-Type: application/json
+
+{"codigo":"EST101","nombres":"Lucía","apellidos":"Mendoza","correo":"lucia@example.com","carrera":"Ingeniería de Software"}
+
+### Eliminar estudiante
+DELETE {{base}}/api/estudiantes/{{idEstudiante}}
+
+### Registrar curso
+POST {{base}}/api/cursos
+Content-Type: application/json
+
+{"codigo":"CUR101","nombre":"Diseño de APIs","creditos":4,"docente":"Andrea Ruiz"}
+
+### Listar cursos
+GET {{base}}/api/cursos
+
+### Consultar curso
+GET {{base}}/api/cursos/{{idCurso}}
+
+### Actualizar curso
+PUT {{base}}/api/cursos/{{idCurso}}
+Content-Type: application/json
+
+{"codigo":"CUR101","nombre":"Diseño de APIs","creditos":5,"docente":"Andrea Ruiz"}
+
+### Eliminar curso
+DELETE {{base}}/api/cursos/{{idCurso}}
